@@ -1,0 +1,29 @@
+name: GitHub Projects Automation
+
+on:
+  pull_request:
+    types: [closed]
+
+jobs:
+  move-issue-to-done:
+    runs-on: ubuntu-latest
+    # Only run when the pull request was merged (not just closed)
+    if: github.event.pull_request.merged == true
+
+    steps:
+      # Step 1: Check out the repository to the runner
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Step 2: Report the issues this merged PR closes.
+      # GitHub closes them because of "Closes #N" in the PR description,
+      # and the project's built-in workflows move closed items to "Done".
+      - name: Check if PR is merged
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "PR #${{ github.event.pull_request.number }} was merged by ${{ github.actor }}."
+          gh pr view ${{ github.event.pull_request.number }} --repo ${{ github.repository }} \
+            --json closingIssuesReferences \
+            --jq '.closingIssuesReferences[] | "Issue #\(.number) (\(.title)) closed -> Done"' \
+            || echo "Could not read linked issues."
