@@ -55,6 +55,7 @@ class TaskPool:
 def main():
     pool = TaskPool()
     pool.populate()
+    pool.add_task(Task("Review pull request"))
 
     task_titles = [task.title for task in pool.get_open_tasks()]
     print("ToDo Tasks:")
